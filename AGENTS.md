@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-35-seo-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-35-seo-optimize-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m seo intake --input examples/seo-case.json`
-- Web：`uvicorn seo.iface.web:app`
+- CLI：`python -m seo_optimize intake --input examples/seo-optimize-case.json`
+- Web：`uvicorn seo_optimize.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 

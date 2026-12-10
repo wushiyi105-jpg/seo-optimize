@@ -1,4 +1,4 @@
-"""Stage-A contract tests for seo."""
+"""Stage-A contract tests for seo_optimize."""
 from __future__ import annotations
 
 import json
@@ -8,12 +8,12 @@ from typing import Any
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from seo.domain.engine import CaseValidationError, build_draft, canonical_digest
-from seo.iface.cli import app
-from seo.iface.web import app as web_app
+from seo_optimize.domain.engine import CaseValidationError, build_draft, canonical_digest
+from seo_optimize.iface.cli import app
+from seo_optimize.iface.web import app as web_app
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_PATH = ROOT / "examples" / "seo-case.json"
+SAMPLE_PATH = ROOT / "examples" / "seo-optimize-case.json"
 runner = CliRunner()
 client = TestClient(web_app)
 
@@ -24,7 +24,7 @@ def sample() -> dict[str, Any]:
 
 def test_sample_is_synthetic_and_complete() -> None:
     case = sample()
-    assert case["case_id"] == "seo-synthetic-001"
+    assert case["case_id"] == "seo-optimize-synthetic-001"
     assert case["facts"]["synthetic"] is True
     assert case["sources"]
 

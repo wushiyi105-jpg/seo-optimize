@@ -1,4 +1,4 @@
-"""FastAPI entry point for seo."""
+"""FastAPI entry point for seo_optimize."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from seo import __version__
-from seo.domain.engine import CaseValidationError, build_draft
+from seo_optimize import __version__
+from seo_optimize.domain.engine import CaseValidationError, build_draft
 
 app = FastAPI(title="SEO 优化", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

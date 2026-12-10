@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "seo"
+name = "seo_optimize"
 version = "0.1.0"
 description = "SEO 优化：GEO/SEO 双向"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-seo = "seo.iface.cli:app"
+seo_optimize = "seo_optimize.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["seo"]
+packages = ["seo_optimize"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["seo"]
+known-first-party = ["seo_optimize"]

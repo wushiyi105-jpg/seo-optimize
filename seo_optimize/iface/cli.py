@@ -1,4 +1,4 @@
-"""Typer command line for seo."""
+"""Typer command line for seo_optimize."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from seo import __version__
-from seo.domain.engine import CaseValidationError, build_draft, load_case
+from seo_optimize import __version__
+from seo_optimize.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="SEO 优化：GEO/SEO 双向")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "seo-case.json"
-    console.print(f"package=seo version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "seo-optimize-case.json"
+    console.print(f"package=seo_optimize version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

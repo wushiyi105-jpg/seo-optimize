@@ -1,4 +1,4 @@
-"""Deterministic validation and stage-A draft shell for seo."""
+"""Deterministic validation and stage-A draft shell for seo_optimize."""
 from __future__ import annotations
 
 import hashlib

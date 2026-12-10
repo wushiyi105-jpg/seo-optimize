@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m seo intake --input examples/seo-case.json --out draft.json
-uvicorn seo.iface.web:app --reload
+python -m seo_optimize intake --input examples/seo-optimize-case.json --out draft.json
+uvicorn seo_optimize.iface.web:app --reload
 ```
 
 ## Author
