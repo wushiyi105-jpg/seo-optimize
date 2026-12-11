@@ -87,7 +87,7 @@ def test_web_intake_rejects_empty_sources() -> None:
 def test_web_index_and_healthz() -> None:
     index = client.get("/")
     assert index.status_code == 200
-    assert "SEO 修订对照稿" in index.text
+    assert "最近修订稿" in index.text
     health = client.get("/healthz")
     assert health.json()["status"] == "ok"
 

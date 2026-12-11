@@ -18,11 +18,11 @@ from seo_optimize.domain.facts import (
 
 
 def test_count_chars_ignores_punctuation() -> None:
-    assert count_chars("团队知识库，怎么选？") == 9
+    assert count_chars("团队知识库，怎么选？") == 8
 
 
 def test_count_chars_counts_latin_tokens_once() -> None:
-    assert count_chars("上线 2026 年") == 3
+    assert count_chars("上线 2026 年") == 4
 
 
 def test_numbers_in_keeps_percent_and_decimals() -> None:
