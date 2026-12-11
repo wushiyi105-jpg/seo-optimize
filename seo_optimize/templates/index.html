@@ -3,35 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SEO 优化</title>
+  <title>{{ title }}</title>
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
            background: #f5f7fb; color: #172033; }
-    main { max-width: 820px; margin: 0 auto; padding: 48px 20px 64px; }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 20px 64px; }
     .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
             padding: 28px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); }
     .tag { display: inline-block; background: #eef4ff; color: #2456b6; border-radius: 999px;
            padding: 6px 12px; font-size: 13px; }
-    h1 { margin: 16px 0 8px; font-size: 32px; }
+    h1 { margin: 16px 0 8px; font-size: 30px; }
     p { line-height: 1.75; color: #46536a; }
     code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
-    .grid { display: grid; gap: 14px; margin-top: 24px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0; }
+    .stat { background: #f8fafd; border-radius: 14px; padding: 16px; }
+    .stat strong { display: block; font-size: 26px; color: #1b3564; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e8edf5; }
+    th { color: #5b6b85; font-weight: 600; }
+    .grid { display: grid; gap: 14px; margin-top: 22px; }
     .item { border-top: 1px solid #e8edf5; padding-top: 14px; }
   </style>
 </head>
 <body>
 <main>
   <section class="card">
-    <span class="tag">A · 原创骨架，模型路径待实现</span>
-    <h1>SEO 优化</h1>
-    <p>GEO/SEO 双向。</p>
-    <div class="grid">
-      <div class="item"><strong>核心模型任务</strong><p>结合页面与目标查询生成有依据的标题正文修订候选</p></div>
-      <div class="item"><strong>正式产物</strong><p>SEO修订对照稿</p></div>
-      <div class="item"><strong>当前接口</strong>
-        <p><code>POST /intake</code> 输入案例 JSON，返回 <code>model_pending</code> 草稿；
-        CLI 使用 <code>python -m seo_optimize intake</code>。</p></div>
+    <span class="tag">{{ stage }}</span>
+    <h1>{{ title }}</h1>
+    <p>{{ model_task }}</p>
+    <div class="stats">
+      <div class="stat"><strong>{{ counts.revisions }}</strong>修订稿</div>
+      <div class="stat"><strong>{{ counts.confirmed }}</strong>已确认</div>
+      <div class="stat"><strong>{{ counts.checks }}</strong>累计门禁项</div>
     </div>
+    <p>正式产物：{{ artifact }}。字数、命中、密度、数字与链接均由程序测算，模型只产出改写文本。</p>
+    <div class="grid">
+      <div class="item">
+        <strong>接口</strong>
+        <p><code>POST /reports</code> 生成；<code>POST /edits</code> 改稿；<code>POST /confirm</code> 确认；
+           <code>GET /page?report_id=</code> 查看对照页。</p>
+      </div>
+    </div>
+  </section>
+  <section class="card" style="margin-top: 20px;">
+    <h2 style="font-size: 20px; margin: 0 0 8px;">最近修订稿</h2>
+    {% if recent %}
+    <table>
+      <thead><tr><th>报告</th><th>版本</th><th>状态</th><th>标题字数</th><th>覆盖</th><th>门禁</th></tr></thead>
+      <tbody>
+      {% for row in recent %}
+        <tr>
+          <td><a href="/page?report_id={{ row.report_id }}">{{ row.report_id }}</a></td>
+          <td>v{{ row.version }}</td>
+          <td>{{ row.status }}</td>
+          <td>{{ row.title_chars }}</td>
+          <td>{{ row.coverage_after }}</td>
+          <td>{{ row.gates_passed }}/{{ row.gates_total }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>暂无记录。先用 <code>POST /reports</code> 提交一个案例。</p>
+    {% endif %}
   </section>
 </main>
 </body>

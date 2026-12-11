@@ -1,32 +1,59 @@
 {
   "case_id": "seo-optimize-synthetic-001",
   "title": "SEO 优化",
-  "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
+  "context": "合成示例：虚拟产品「青柚协作」的帮助页，仅用于阶段 B 演示与回归，不代表真实站点或真实业务数据。",
   "facts": {
     "synthetic": true,
-    "scenario": "合成样例：SEO 优化；仅用于建仓与契约测试，不代表真实业务记录",
-    "draft": "合成稿件正文，仅用于结构测试。",
     "page": {
-      "url": "https://example.invalid/synthetic",
-      "title": "合成页面"
+      "url": "https://example.invalid/qingyou/help",
+      "title": "团队文档管理工具怎么选",
+      "meta_description": "青柚协作把团队文档集中到一个空间：统一目录、按空间授权、可对比历史版本，帮助中小团队减少找文件和权限出错的时间。",
+      "h1": "青柚协作：把团队文档收进一个空间",
+      "body": "青柚协作是为中小团队准备的文档协作工具。过去一年里，我们把 1200 个团队的使用记录整理成 3 类常见问题：找不到文件、权限混乱、版本对不上。这份页面说明我们如何解决它们。\n\n文件找不到，通常不是搜索不好用，而是目录没有统一约定。青柚协作把空间、文件夹、文档三层结构固定下来，新建空间时要求填写用途与负责人，减少随手建目录的情况。\n\n权限问题更常见。我们默认按空间授权，个人分享需要二次确认；管理员可以在 7 天内撤回误分享的链接。上线后，误分享的比例从 12% 降到 3%。\n\n版本对不上时，可以查看修订记录并对比任意两版。详细的目录约定见 https://example.invalid/guide ，价格与席位说明见 https://example.invalid/pricing 。"
     },
     "target_queries": [
-      "合成目标查询"
+      {
+        "id": "Q-01",
+        "query": "团队知识库",
+        "intent": "commercial"
+      },
+      {
+        "id": "Q-02",
+        "query": "知识库搭建",
+        "intent": "informational"
+      },
+      {
+        "id": "Q-03",
+        "query": "文档协作",
+        "intent": "informational"
+      }
     ],
-    "platforms": [
-      "合成平台A",
-      "合成平台B"
-    ],
-    "word_count": 120
+    "must_keep": [
+      "青柚协作"
+    ]
   },
   "sources": [
     {
-      "name": "SEO 优化合成样例",
+      "id": "SRC-01",
+      "name": "青柚协作帮助中心合成稿",
+      "version": "2026-12-10",
+      "note": "synthetic fixture"
+    },
+    {
+      "id": "SRC-02",
+      "name": "合成关键词清单",
+      "version": "2026-12-10",
+      "note": "synthetic fixture"
+    },
+    {
+      "id": "SRC-03",
+      "name": "合成编辑规范（语气与禁区）",
       "version": "2026-12-10",
       "note": "synthetic fixture"
     }
   ],
   "user_preferences": [
-    "待阶段 B 由用户输入补充"
+    "保持克制语气，不使用夸张与承诺表述",
+    "数字与链接必须原样保留"
   ]
 }

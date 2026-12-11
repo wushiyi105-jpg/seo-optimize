@@ -10,15 +10,16 @@
 
 ## 工程入口
 
-- CLI：`python -m seo_optimize intake --input examples/seo-optimize-case.json`
+- CLI：`python -m seo_optimize run --input examples/seo-optimize-case.json`
 - Web：`uvicorn seo_optimize.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
+- 合成证据：`python scripts/ci_evidence.py`
 
 ## 硬约束
 
 - 模型必须参与正式核心结果；规则只能完成可复算硬事实，不能假装模型成功。
-- 金额、比率、阈值、资格等硬条件不能被模型改写。
-- 无 Key、超时、非法输出、未知引用时保留失败状态和输入草稿。
+- 字数、命中、密度、数字、链接等硬条件由程序测算，模型回显不符即整份退回。
+- 无 Key、超时、非法输出、门禁失败时保留失败状态和输入，不伪造成功。
 - 不使用真实 Key 提交或截图；合成端点与真实模型效果分开记录。
 - 不 fork、不导入第三方仓库历史、不复制成品改标。

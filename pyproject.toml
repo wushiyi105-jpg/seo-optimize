@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "seo_optimize"
-version = "0.1.0"
-description = "SEO 优化：GEO/SEO 双向"
+version = "0.2.0"
+description = "SEO 优化：页面与目标查询 → 可核对的标题正文修订"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

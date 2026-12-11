@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ record.report_id }} · SEO 修订对照</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+           background: #f5f7fb; color: #172033; }
+    main { max-width: 1000px; margin: 0 auto; padding: 40px 20px 64px; }
+    .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
+            padding: 26px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); margin-bottom: 18px; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    p, li { line-height: 1.7; color: #46536a; }
+    .meta { color: #6b7a94; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e8edf5;
+             vertical-align: top; }
+    th { color: #5b6b85; font-weight: 600; }
+    .ok { color: #136c3a; }
+    .bad { color: #b3261e; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .box { background: #f8fafd; border-radius: 12px; padding: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>{{ record.report_id }}</h1>
+    <div class="meta">版本 v{{ record.version }} · {{ record.status }} · 门禁
+      <span class="{{ 'ok' if record.gates_passed == record.gates_total else 'bad' }}">
+        {{ record.gates_passed }}/{{ record.gates_total }}</span>
+      · 覆盖 {{ metrics.covered }}/{{ record.facts.counts.queries }} 条 · {{ record.updated_at }}</div>
+  </section>
+
+  <section class="card">
+    <h2>标题与摘要对照</h2>
+    <div class="pair">
+      <div class="box"><div class="meta">原稿标题（{{ record.facts.title_chars }} 字）</div>
+        <p>{{ record.facts.title }}</p></div>
+      <div class="box"><div class="meta">修订后标题（{{ metrics.title_chars }} 字）</div>
+        <p>{{ metrics.title }}</p></div>
+    </div>
+    <div class="pair" style="margin-top: 16px;">
+      <div class="box"><div class="meta">原稿摘要（{{ record.facts.description_chars }} 字）</div>
+        <p>{{ record.facts.description }}</p></div>
+      <div class="box"><div class="meta">修订后摘要（{{ metrics.description_chars }} 字）</div>
+        <p>{{ metrics.meta_description }}</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>查询覆盖</h2>
+    <table>
+      <thead><tr><th>查询</th><th>意图</th><th>原稿命中</th><th>修订后位置</th><th>密度</th></tr></thead>
+      <tbody>
+      {% for row in metrics.rows %}
+        <tr>
+          <td>{{ row.query }}（{{ row.query_id }}）</td>
+          <td>{{ record.facts.queries[loop.index0].intent_label }}</td>
+          <td>{{ record.facts.queries[loop.index0].before.total }}</td>
+          <td>{{ row.slots }}</td>
+          <td>{{ '%.2f'|format(row.density * 100) }}%</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>改动清单</h2>
+    <table>
+      <thead><tr><th>编号</th><th>章节</th><th>原稿片段</th><th>修订后</th><th>理由</th></tr></thead>
+      <tbody>
+      {% for change in payload['change_log'] %}
+        <tr>
+          <td>C-{{ '%02d'|format(loop.index) }}</td>
+          <td>{{ section_labels[change['section']] }}</td>
+          <td>{{ change['before'][:60] }}</td>
+          <td>{{ change['after'][:60] }}</td>
+          <td>{{ change['reason'] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>门禁结果</h2>
+    <table>
+      <thead><tr><th>门禁</th><th>说明</th><th>结果</th></tr></thead>
+      <tbody>
+      {% for gate in gates %}
+        <tr>
+          <td>{{ gate['gate'] }}</td>
+          <td>{{ labels[gate['gate']] }}</td>
+          <td class="{{ 'ok' if gate['passed'] else 'bad' }}">
+            {{ '通过' if gate['passed'] else '未通过' }} · {{ gate['note'] }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>风险</h2>
+    <ul>
+      {% for item in payload['risks'] %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    <p class="meta">策略版本 {{ record.facts.sources[0].version if record.facts.sources else '' }}</p>
+  </section>
+</main>
+</body>
+</html>
