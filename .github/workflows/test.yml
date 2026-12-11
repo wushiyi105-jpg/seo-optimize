@@ -108,10 +108,17 @@ jobs:
           from pathlib import Path
           sheet = Path("build/sheet.md").read_text(encoding="utf-8")
           block = sheet.split("## 6. 查询覆盖表")[1].split("## 7.")[0]
-          rows = [line for line in block.splitlines() if line.startswith("| ") and "Q-0" in line]
+          rows = [
+              line
+              for line in block.splitlines()
+              if line.startswith("| ") and ("达标" in line or "不足" in line)
+          ]
           assert len(rows) == 3, rows
           assert all("达标" in row for row in rows), rows
-          assert re.search(r"\| 团队知识库 \| 商业调研型 \| 0 \| 4 \|", block), block
+          assert re.search(
+              r"\| 团队知识库（Q-01） \| 商业调研型 \| 0 \| 4 \|", block
+          ), block
+          assert re.search(r"\| 文档协作（Q-03） \| 信息型 \| 1 \| 2 \|", block), block
           print("coverage ok", len(rows))
           PY
       - name: Verify evidence

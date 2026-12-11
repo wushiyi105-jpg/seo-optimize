@@ -90,9 +90,10 @@ def render_report(
     lines.append("| --- | --- | --- | --- | --- | --- |")
     for row, item in zip(metrics["rows"], facts["queries"], strict=False):
         verdict = "达标" if row["slots"] >= spec.SLOTS_MIN else "不足"
+        share = f"{row['density'] * 100:.2f}%"
         lines.append(
-            f"| {_cell(item['query'])} | {item['intent_label']} | {item['before']['total']} | "
-            f"{row['slots']} | {row['density'] * 100:.2f}% | {verdict} |"
+            f"| {_cell(item['query'])}（{item['id']}） | {item['intent_label']} | "
+            f"{item['before']['total']} | {row['slots']} | {share} | {verdict} |"
         )
     lines.append("")
     lines.append(spec.REPORT_SECTIONS[6])
