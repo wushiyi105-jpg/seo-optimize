@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}录入{% endblock %}
+{% block content %}
+<div class="panel" style="margin-top:26px">
+  <div class="eyebrow">录入页面</div>
+  <div class="section"><div><h2 style="margin:6px 0 0">先把页面事实粘进来</h2>
+    <p style="margin:4px 0 0">本步只校验 JSON 与测算硬事实，不会调用模型、不会计费。</p></div>
+    <span class="tag">模型待命</span></div>
+</div>
+<div class="grid2" style="margin-top:18px">
+  <div class="panel">
+    <div class="field"><label>案例 JSON</label><textarea id="case-json" spellcheck="false">{{ sample_json }}</textarea></div>
+    <div class="actions">
+      <button class="btn primary" id="check">校验并测算</button>
+      <button class="btn ghost" id="fill">恢复样例</button>
+      <a class="btn ghost" href="/sample">查看 /sample</a>
+    </div>
+    <div id="result" class="note" style="margin-top:14px">等待校验。字段至少包含 case_id、title、context、facts、sources。</div>
+  </div>
+  <div class="panel soft">
+    <div class="eyebrow">硬事实会算什么</div>
+    <div class="list">
+      <div class="row"><span class="main"><b>四段字数</b><small>标题、摘要、H1、正文；按 CJK 与拉丁 token 计数</small></span><span class="tag">程序</span></div>
+      <div class="row"><span class="main"><b>查询命中</b><small>每条目标查询在四个槽位中的出现次数与覆盖数</small></span><span class="tag">程序</span></div>
+      <div class="row"><span class="main"><b>锁定项</b><small>正文数字、链接、must_keep 必须在修订中原样保留</small></span><span class="tag wait">门禁</span></div>
+    </div>
+  </div>
+</div>
+<script>
+const sample = {{ sample_text|tojson }};
+const box = document.getElementById('case-json');
+const out = document.getElementById('result');
+document.getElementById('fill').onclick = () => { box.value = sample; };
+document.getElementById('check').onclick = async () => {
+  out.textContent = '校验中…';
+  try {
+    const payload = JSON.parse(box.value);
+    const res = await fetch('/intake', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || JSON.stringify(data));
+    out.textContent = `通过：${data.case_id} · 标题 ${data.hard_fact_summary.title_chars} 字 · 正文 ${data.hard_fact_summary.body_chars} 字 · 覆盖 ${data.hard_fact_summary.coverage_before}/${data.hard_fact_summary.queries}。接下来到 Agent 页运行运行时模型。`;
+  } catch (err) { out.textContent = '失败：' + err.message; }
+};
+</script>
+{% endblock %}

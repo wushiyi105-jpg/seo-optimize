@@ -1,72 +1,57 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ title }}</title>
-  <style>
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-           background: #f5f7fb; color: #172033; }
-    main { max-width: 960px; margin: 0 auto; padding: 48px 20px 64px; }
-    .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
-            padding: 28px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); }
-    .tag { display: inline-block; background: #eef4ff; color: #2456b6; border-radius: 999px;
-           padding: 6px 12px; font-size: 13px; }
-    h1 { margin: 16px 0 8px; font-size: 30px; }
-    p { line-height: 1.75; color: #46536a; }
-    code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0; }
-    .stat { background: #f8fafd; border-radius: 14px; padding: 16px; }
-    .stat strong { display: block; font-size: 26px; color: #1b3564; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e8edf5; }
-    th { color: #5b6b85; font-weight: 600; }
-    .grid { display: grid; gap: 14px; margin-top: 22px; }
-    .item { border-top: 1px solid #e8edf5; padding-top: 14px; }
-  </style>
-</head>
-<body>
-<main>
-  <section class="card">
-    <span class="tag">{{ stage }}</span>
-    <h1>{{ title }}</h1>
-    <p>{{ model_task }}</p>
+{% extends "base.html" %}
+{% block title %}首页{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="pill">阶段 C · 运行时模型先取证再改写</span>
+    <h2>让每一句 SEO 改动<br><em>都能追溯到页面事实</em></h2>
+    <p>程序先测算标题、摘要、H1、正文的字数、查询命中、数字与链接；运行时模型按 tool-or-final 计划读取 7 个只读工具，最多 5 步，final 前至少两个不同工具，31 项门禁通过后才可确认。</p>
+    <div class="actions">
+      <a class="btn primary" href="/agent/page">打开 Agent 工作台</a>
+      <a class="btn ghost" href="/intake/page">录入新页面</a>
+      <a class="btn ghost" href="/reports/page">查看修订库</a>
+    </div>
+  </div>
+  <div class="panel soft">
+    <div class="eyebrow">当前运行证据</div>
     <div class="stats">
-      <div class="stat"><strong>{{ counts.revisions }}</strong>修订稿</div>
-      <div class="stat"><strong>{{ counts.confirmed }}</strong>已确认</div>
-      <div class="stat"><strong>{{ counts.checks }}</strong>累计门禁项</div>
+      <div class="stat"><b>{{ counts.revisions }}</b><span>修订单</span></div>
+      <div class="stat"><b>{{ counts.confirmed }}</b><span>已确认</span></div>
+      <div class="stat"><b>{{ agent_stats.tool_calls }}</b><span>工具调用</span></div>
+      <div class="stat"><b>{{ counts.checks }}</b><span>累计检查</span></div>
     </div>
-    <p>正式产物：{{ artifact }}。字数、命中、密度、数字与链接均由程序测算，模型只产出改写文本。</p>
-    <div class="grid">
-      <div class="item">
-        <strong>接口</strong>
-        <p><code>POST /reports</code> 生成；<code>POST /edits</code> 改稿；<code>POST /confirm</code> 确认；
-           <code>GET /page?report_id=</code> 查看对照页。</p>
-      </div>
-    </div>
-  </section>
-  <section class="card" style="margin-top: 20px;">
-    <h2 style="font-size: 20px; margin: 0 0 8px;">最近修订稿</h2>
+    <div class="note" style="margin-top:14px">模型只改标题、摘要、H1 与正文；数字与链接必须原样保留，未配置 Key 时不会发起任何模型请求。</div>
+    <div style="margin-top:16px" class="kpi"><span>最多 5 步</span><span>7 个只读工具</span><span>31 项门禁</span><span>BYOK 本地加密</span></div>
+  </div>
+</section>
+
+<div class="grid2">
+  <div class="panel">
+    <div class="eyebrow">最近修订</div>
+    <div class="section"><h3>从页面事实到可发布块</h3><a href="/reports/page">全部 →</a></div>
     {% if recent %}
-    <table>
-      <thead><tr><th>报告</th><th>版本</th><th>状态</th><th>标题字数</th><th>覆盖</th><th>门禁</th></tr></thead>
-      <tbody>
-      {% for row in recent %}
-        <tr>
-          <td><a href="/page?report_id={{ row.report_id }}">{{ row.report_id }}</a></td>
-          <td>v{{ row.version }}</td>
-          <td>{{ row.status }}</td>
-          <td>{{ row.title_chars }}</td>
-          <td>{{ row.coverage_after }}</td>
-          <td>{{ row.gates_passed }}/{{ row.gates_total }}</td>
-        </tr>
+    <div class="list">
+      {% for item in recent %}
+      <a class="row" href="/page?report_id={{ item.report_id }}">
+        <span class="main"><b>{{ item.title }}</b><small>{{ item.report_id }} · v{{ item.version }} · {{ item.updated_at }}</small></span>
+        <span class="tag {{ 'ok' if item.status == 'confirmed' else 'wait' }}">{{ '已确认' if item.status == 'confirmed' else '待确认' }}</span>
+      </a>
       {% endfor %}
-      </tbody>
-    </table>
+    </div>
     {% else %}
-    <p>暂无记录。先用 <code>POST /reports</code> 提交一个案例。</p>
+    <div class="empty">尚无修订。先在录入页粘贴页面 JSON，再到 Agent 页运行取证。</div>
     {% endif %}
-  </section>
-</main>
-</body>
-</html>
+  </div>
+  <div class="panel soft">
+    <div class="eyebrow">四段产物</div>
+    <div class="section"><h3>一次生成，逐项核对</h3></div>
+    <div class="stats">
+      <div class="stat"><b>7</b><span>只读工具</span></div>
+      <div class="stat"><b>5</b><span>计划步数上限</span></div>
+      <div class="stat"><b>31</b><span>硬门禁</span></div>
+      <div class="stat"><b>2</b><span>final 前不同工具</span></div>
+    </div>
+    <div class="quote" style="margin-top:18px">“先把页面读透，再决定改哪一句。” —— 阶段 C 的执行顺序</div>
+  </div>
+</div>
+{% endblock %}

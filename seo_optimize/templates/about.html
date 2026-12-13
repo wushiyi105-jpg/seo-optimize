@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}边界与可靠性{% endblock %}
+{% block content %}
+<div class="panel" style="margin-top:26px">
+  <div class="eyebrow">边界与可靠性</div>
+  <div class="section"><div><h2 style="margin:6px 0 0">程序负责事实，模型负责改写</h2>
+    <p style="margin:4px 0 0">这条边界写进门禁，也写进每一个失败分支。</p></div><span class="tag">阶段 C</span></div>
+</div>
+<div class="grid2" style="margin-top:18px">
+  <div class="panel">
+    <div class="section"><h3>程序负责</h3><span class="tag">确定性</span></div>
+    <div class="list">
+      <div class="row"><span class="main"><b>字数</b><small>四段独立计数；正文区间按原稿比例测算</small></span></div>
+      <div class="row"><span class="main"><b>查询命中</b><small>四个槽位逐条统计，密度上限固定</small></span></div>
+      <div class="row"><span class="main"><b>锁定项</b><small>数字、链接、must_keep、来源逐条比对</small></span></div>
+      <div class="row"><span class="main"><b>观察重放</b><small>确认时重算工具结果与 SHA，不一致即拒绝</small></span></div>
+    </div>
+  </div>
+  <div class="panel soft">
+    <div class="section"><h3>模型负责</h3><span class="tag wait">运行时</span></div>
+    <div class="list">
+      <div class="row"><span class="main"><b>标题与摘要</b><small>在长度、主查询与意图约束内改写</small></span></div>
+      <div class="row"><span class="main"><b>H1 与正文</b><small>补必要句，保留段落结构与全部原稿事实</small></span></div>
+      <div class="row"><span class="main"><b>逐条理由</b><small>每条改动说明原因与对应查询</small></span></div>
+      <div class="row"><span class="main"><b>策略与风险</b><small>不能编造搜索量、排名或外部数据</small></span></div>
+    </div>
+  </div>
+</div>
+<div class="panel" style="margin-top:18px">
+  <div class="eyebrow">失败语义</div>
+  <div class="grid3">
+    <div class="stat"><b>422</b><span>输入/输出/门禁失败</span></div>
+    <div class="stat"><b>503</b><span>模型未配置</span></div>
+    <div class="stat"><b>504</b><span>模型超时</span></div>
+    <div class="stat"><b>409</b><span>已确认锁或摘要被篡改</span></div>
+  </div>
+  <div class="note" style="margin-top:16px">本工具只产出修订候选与发布块；是否上线、是否改 URL、是否做外链，仍需人根据站点策略判断。样例查询是合成数据，不代表真实搜索量。</div>
+</div>
+{% endblock %}

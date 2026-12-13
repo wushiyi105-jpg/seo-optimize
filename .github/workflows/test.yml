@@ -33,6 +33,9 @@ jobs:
         run: |
           mkdir -p build
           python scripts/ci_evidence.py | tee build/ci-summary.json
+      - name: Agent evidence
+        run: |
+          python scripts/agent_evidence.py | tee build/agent-summary.json
       - name: Verify facts
         run: |
           python - <<'PY'
@@ -133,6 +136,22 @@ jobs:
           assert payload["policy"] == "SEO-POL-2026.4", payload
           print("evidence ok", payload["report_id"])
           PY
+      - name: Verify agent evidence
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads(Path("build/agent-evidence.json").read_text(encoding="utf-8"))
+          assert payload["status"] == "confirmed", payload
+          assert payload["http_requests"] == 4, payload
+          assert payload["plan"]["step_count"] == 4, payload
+          assert payload["plan"]["tool_calls"] == 3, payload
+          assert payload["plan"]["tools"] == ["seo_overview", "coverage_detail", "revision_candidates"], payload
+          assert payload["gates"] == {"passed": 31, "total": 31}, payload
+          assert payload["replay"] == "pass", payload
+          assert len(payload["digests"]["plan_sha256"]) == 64, payload
+          print("agent evidence ok", payload["report_id"])
+          PY
       - name: Upload JUnit
         if: always()
         uses: actions/upload-artifact@v4
@@ -145,6 +164,11 @@ jobs:
         with:
           name: synthetic-evidence-${{ matrix.python-version }}
           path: build/synthetic-http-evidence.json
+      - name: Upload agent evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-evidence-${{ matrix.python-version }}
+          path: build/agent-evidence.json
       - name: Upload sheet
         uses: actions/upload-artifact@v4
         with:
@@ -157,6 +181,7 @@ jobs:
           python - <<'PY'
           import json
           s = json.load(open("build/ci-summary.json"))
+          a = json.load(open("build/agent-evidence.json"))
           lines = [
               "### seo-optimize synthetic run",
               "",
@@ -166,6 +191,9 @@ jobs:
               f"- gates: {s['gates']['passed']}/{s['gates']['total']}",
               f"- http_requests: {s['http_requests']}",
               f"- gate_failure: {s['gate_failure']}",
+              f"- agent: {a['plan']['step_count']} steps / {a['plan']['tool_calls']} tool calls",
+              f"- agent read-only tools: {', '.join(a['plan']['tools'])}",
+              f"- agent http_requests: {a['http_requests']}",
           ]
           open("summary.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
           PY

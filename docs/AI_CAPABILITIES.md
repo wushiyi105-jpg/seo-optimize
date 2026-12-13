@@ -2,18 +2,40 @@
 
 - 批次：`next40-20261210`
 - 任务 ID：`next40-35-seo-optimize-20261210`
-- 当前阶段：B（运行时模型 + 31 项程序门禁）
+- 当前阶段：C（运行时模型 + 7 个只读工具 + 31 项程序门禁 + BYOK）
 - 核心模型任务：结合页面与目标查询生成有依据的标题正文修订候选
 - 正式产物：SEO修订对照稿
 
 ## 模型职责
 
 模型在给定页面、目标查询与程序测算事实的范围内完成：
-改写标题、摘要、H1 与正文；逐条给出改动说明（原稿片段、修订后文本、理由、关联查询）；
+读取只读工具观察；改写标题、摘要、H1 与正文；逐条给出改动说明（原稿片段、修订后文本、理由、关联查询）；
 声明每条查询在原稿中的命中数与修订后覆盖的位置数；写 2–4 条自检与 2–3 条风险。
 
 模型输出必须先通过 schema 校验（`domain/model.parse_output`），再经 31 项门禁（`domain/gate.run_gates`），
 任一失败整份退回，不写入正式对象。
+
+## 四项能力
+
+| 能力 | 在本产品中的位置 | 输入 | 输出 |
+| --- | --- | --- | --- |
+| 判断 | Agent final 前 | 页面四段、目标查询、工具观察 | 是否足够写稿、终稿是否过 31 门禁 |
+| 解释 | 详情页与计划 trace | 工具结果、门禁 note、改动清单 | 每条改动原因、逐项校验结论、风险 |
+| 生成 | `final.output` | 硬事实 + 工具观察 | 标题、摘要、H1、正文、8 节对照稿、发布块 |
+| 规划 | `domain/plan.py` | tool-or-final 协议 + 当前 trace | 下一步查哪个工具，或提交终稿 |
+
+## 7 个只读工具
+
+`seo_overview`、`query_detail`、`section_detail`、`coverage_detail`、`number_detail`、`link_detail`、`revision_candidates`。
+全部无副作用，参数白名单，返回 `observation` 与 `observation_sha256`；确认时逐项重放并比对摘要。
+
+## 规划协议
+
+- 每步只输出一个 JSON；`action` 只能为 `tool` 或 `final`。
+- `tool` 必须带 `tool`、`args`、`reason`；`final` 必须带 `output`、`reason`。
+- 最多 5 步；final 前必须成功调用至少两个不同工具；final 的 output 必须过 31 项门禁。
+- 工具失败会记录失败步骤并允许模型改选；超过 5 步未 final 直接终止。
+- 确认时重放所有成功工具观察，并重算终稿摘要；任一不符拒绝确认。
 
 ## 规则职责
 
@@ -42,12 +64,20 @@
 - 超时 → `ModelTimeoutError`，退出码 4，Web 504；
 - 非 JSON 或缺字段或字段类型错 → `ModelOutputError`，退出码 5，Web 422；
 - 门禁失败 → `GateFailure`，附逐项 note，退出码 5，Web 422；
+- 计划违规 → `PlanError` / `PlanStepLimitError`，Web 422；
 - 改稿越界 → `EditRejectedError`，退出码 6；
-- 已确认再改或报告被外部篡改 → `AlreadyConfirmedError` / `TamperError`，退出码 8，Web 409。
+- 已确认再改、报告被外部篡改、工具重放失败 → 409。
+
+## BYOK
+
+`domain/ai_settings.py` 把接口地址、模型名与 Key 存本机 SQLite；Key 使用固定密钥异或 + Base64 编码，
+页面只显示末四位。保存配置不发起请求，用户主动“测一次连通”或运行 Agent 才使用该 Key。
+`/settings` 只返回掩码；日志、报告、导出物不写完整 Key。
 
 ## 当前证据
 
-- 合成样例一次 HTTP：`http_requests=1`，31/31 门禁，覆盖 1 → 3 条查询；
-- 确定性：同一输入两次运行 `report_id` 与对照稿 SHA256 完全一致；
-- 失败模式：删改数字触发 G3-3；清空模型配置触发 `ModelConfigError`；
-- 证据脚本 `scripts/ci_evidence.py`，CI 双版本各 19 步复核同一组断言。
+- 合成 Agent 运行：4 次 HTTP、4 步计划、3 个只读工具、31/31 门禁、确认重放通过；
+- 确定性：同一输入两次运行 `report_id` 与对照稿 SHA256 一致；
+- 失败模式：final 前无工具、只用 1 个工具、终稿摘要篡改分别触发 PlanError / PlanError / AgentTamperError；
+- 证据脚本 `scripts/agent_evidence.py`；CI 双版本复核同一组断言，并保留 junit / synthetic / sheet / agent 四类 artifact。
+- 真实模型效果待用户接入自己的模型验证；合成通过只证明协议与业务集成。

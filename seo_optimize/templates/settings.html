@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}BYOK 设置{% endblock %}
+{% block content %}
+<div class="panel" style="margin-top:26px">
+  <div class="eyebrow">BYOK</div>
+  <div class="section"><div><h2 style="margin:6px 0 0">Key 只存本机，不写入仓库</h2>
+    <p style="margin:4px 0 0">接口需兼容 OpenAI <span class="mono">POST /chat/completions</span>；每次模型决策只发一次请求，不重试。</p></div>
+    <span class="tag {{ 'ok' if settings.key_masked else 'wait' }}">{{ settings.key_masked or '未配置' }}</span></div>
+</div>
+<div class="grid2" style="margin-top:18px">
+  <div class="panel">
+    <div class="field"><label>接口地址</label><input id="base" value="{{ settings.base_url }}" placeholder="https://example.com/v1"></div>
+    <div class="field"><label>模型名</label><input id="model" value="{{ settings.model }}" placeholder="your-model"></div>
+    <div class="field"><label>API Key（留空则沿用已存 Key）</label><input id="key" type="password" placeholder="sk-..."></div>
+    <div class="actions">
+      <button class="btn primary" id="save">保存并应用</button>
+      <button class="btn ghost" id="probe">测一次连通</button>
+      <button class="btn warn" id="clear">清除本机 Key</button>
+    </div>
+    <div id="msg" class="note" style="margin-top:14px">当前来源：{{ settings.source }} · 更新时间 {{ settings.updated_at or '未保存' }}</div>
+  </div>
+  <div class="panel soft">
+    <div class="eyebrow">失败语义</div>
+    <div class="list">
+      <div class="row"><span class="main"><b>缺配置</b><small>ModelConfigError → HTTP 503，不发起请求</small></span><span class="tag danger">拒绝</span></div>
+      <div class="row"><span class="main"><b>超时</b><small>ModelTimeoutError → HTTP 504，不重试</small></span><span class="tag danger">超时</span></div>
+      <div class="row"><span class="main"><b>输出非法</b><small>JSON 或 11 字段不齐 → HTTP 422</small></span><span class="tag danger">退回</span></div>
+      <div class="row"><span class="main"><b>Key 掩码</b><small>页面只显示末四位，日志与报告不写完整 Key</small></span><span class="tag ok">安全</span></div>
+    </div>
+  </div>
+</div>
+<script>
+const msg = document.getElementById('msg');
+document.getElementById('save').onclick = async () => {
+  msg.textContent = '保存中…';
+  const body = {base_url:document.getElementById('base').value, model:document.getElementById('model').value, api_key:document.getElementById('key').value};
+  try{
+    const res=await fetch('/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json(); if(!res.ok) throw new Error(data.detail||JSON.stringify(data));
+    msg.textContent=`已保存：${data.model} · Key ${data.key_masked} · 来源 ${data.source}`;
+    document.getElementById('key').value='';
+  }catch(err){msg.textContent='保存失败：'+err.message;}
+};
+document.getElementById('probe').onclick = async () => {
+  msg.textContent='正在发起一次最小请求…';
+  try{const res=await fetch('/settings/probe',{method:'POST'});const data=await res.json();msg.textContent=`探测 ${data.status}：${data.detail}`;}
+  catch(err){msg.textContent='探测失败：'+err.message;}
+};
+document.getElementById('clear').onclick = async () => {
+  if(!confirm('确认清除本机保存的 Key？')) return;
+  const res=await fetch('/settings',{method:'DELETE'});const data=await res.json();
+  msg.textContent = res.ok ? '已清除本机 Key。' : '清除失败：'+data.detail;
+};
+</script>
+{% endblock %}

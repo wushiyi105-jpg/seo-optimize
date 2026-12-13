@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Agent{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.2fr .8fr;margin-top:26px">
+  <div>
+    <span class="pill">tool-or-final · 最多 5 步</span>
+    <h2 style="font-size:33px;margin:10px 0 12px">模型先读页面，<em>再写修订</em></h2>
+    <p>模型每一步只能二选一：调用一个只读工具，或提交终稿。final 前必须成功调用至少两个不同工具；工具观察与终稿都会写入摘要，确认时逐项重放。</p>
+    <div class="actions">
+      <button class="btn primary" id="run">用样例运行 Agent</button>
+      <button class="btn ghost" id="confirm">确认最新修订</button>
+      <a class="btn ghost" href="/settings/page">配置 BYOK</a>
+    </div>
+  </div>
+  <div class="panel soft">
+    <div class="eyebrow">运行时配置</div>
+    <div class="section"><h3>{{ settings.model or '未配置模型' }}</h3><span class="tag {{ 'ok' if settings.key_masked else 'wait' }}">{{ settings.key_masked or '无 Key' }}</span></div>
+    <p class="quote" style="font-size:12px">{{ settings.base_url or '尚未填写接口地址' }}</p>
+    <div class="kpi"><span>来源 {{ settings.source }}</span><span>Key 本地加密</span><span>1 次/步</span></div>
+  </div>
+</section>
+
+<div class="grid2">
+  <div class="panel">
+    <div class="eyebrow">7 个只读工具</div>
+    <div class="section"><h3>可查范围</h3><span class="tag">全部无副作用</span></div>
+    <div class="tools">
+      {% for tool in tools %}
+      <div class="tool"><b>{{ tool.name }}</b><p>{{ tool.description }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel soft">
+    <div class="eyebrow">运行结果</div>
+    <div id="status" class="empty" {% if latest %}style="display:none"{% endif %}>尚未运行。点击“用样例运行 Agent”。</div>
+    <div id="summary" {% if latest %}style="display:block;margin-top:12px"{% else %}style="display:none;margin-top:12px"{% endif %}>
+      <div class="big" id="rid">{% if latest %}{{ latest.report_id }}{% endif %}</div>
+      <div class="kpi" style="margin-top:8px"><span id="meta">{% if latest %}标题 {{ latest.title_chars }} 字 · 正文 {{ latest.body_chars }} 字 · 覆盖 {{ latest.coverage_after }} 条 · 门禁 {{ latest.gates_passed }}/{{ latest.gates_total }}{% endif %}</span><span id="sha">{% if latest %}plan {{ latest.plan_sha256[:12] }}{% endif %}</span></div>
+      <div id="steps" class="list" style="margin-top:12px">
+        {% if latest %}{% for step in latest.agent_plan %}
+        <div class="row"><span class="main"><b>第 {{ step.step }} 步 · {{ step.action }}</b><small>{{ step.tool or 'final' }} · {{ step.reason }}</small></span><span class="tag {{ 'ok' if step.ok else 'danger' }}">{{ '成功' if step.ok else '失败' }}</span></div>
+        {% endfor %}{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const status = document.getElementById('status');
+const summary = document.getElementById('summary');
+const steps = document.getElementById('steps');
+let latest = null;
+function stepRow(s){
+  const ok = s.ok ? 'ok' : 'danger';
+  return `<div class="row"><span class="main"><b>第 ${s.step} 步 · ${s.action}</b><small>${s.tool || 'final'} · ${s.reason || ''}</small></span><span class="tag ${ok}">${s.ok ? '成功' : '失败'}</span></div>`;
+}
+document.getElementById('run').onclick = async () => {
+  status.style.display='block'; summary.style.display='none'; status.textContent='运行中：模型会按计划逐步取证，最多 5 步…';
+  try{
+    const res = await fetch('/agent/run',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.detail || JSON.stringify(data));
+    latest = data.report_id;
+    status.style.display='none'; summary.style.display='block';
+    document.getElementById('rid').textContent = data.report_id;
+    document.getElementById('meta').textContent = `标题 ${data.title_chars} 字 · 正文 ${data.body_chars} 字 · 覆盖 ${data.coverage_after} 条 · 门禁 ${data.gates_passed}/${data.gates_total}`;
+    document.getElementById('sha').textContent = `plan ${data.plan_sha256.slice(0,12)}`;
+    steps.innerHTML = (data.agent_plan||[]).map(stepRow).join('');
+  }catch(err){ status.textContent='失败：'+err.message; }
+};
+document.getElementById('confirm').onclick = async () => {
+  if(!latest){ status.textContent='先运行一次 Agent，或稍后到修订库选择已有报告。'; return; }
+  try{
+    const res = await fetch('/agent/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({report_id:latest})});
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.detail || JSON.stringify(data));
+    status.textContent = `${data.report_id} 已确认；版本 v${data.version}。`;
+  }catch(err){ status.textContent='确认失败：'+err.message; }
+};
+</script>
+{% endblock %}

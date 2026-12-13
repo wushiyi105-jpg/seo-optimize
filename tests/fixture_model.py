@@ -154,6 +154,7 @@ class StubModel:
         self.requests: list[dict[str, Any]] = []
         self.fail_status: int | None = None
         self.raw_content: str | None = None
+        self.contents: list[str] = []
         self.delay = 0.0
         outer = self
 
@@ -170,7 +171,9 @@ class StubModel:
                     self.wfile.write(b'{"error":"stub"}')
                     return
                 try:
-                    if outer.raw_content is not None:
+                    if outer.contents:
+                        content = outer.contents.pop(0)
+                    elif outer.raw_content is not None:
                         content = outer.raw_content
                     else:
                         payload = json.loads(body["messages"][-1]["content"])

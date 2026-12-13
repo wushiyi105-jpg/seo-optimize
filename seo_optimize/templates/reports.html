@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}修订库{% endblock %}
+{% block content %}
+<div class="panel" style="margin-top:26px">
+  <div class="section"><div><div class="eyebrow">修订库</div><h2 style="margin:6px 0 0">每一份都留下计划与门禁</h2>
+    <p style="margin:4px 0 0">共 {{ counts.revisions }} 份，已确认 {{ counts.confirmed }} 份。</p></div>
+    <a class="btn primary" href="/intake/page">录入新页面</a></div>
+</div>
+<div class="panel" style="margin-top:18px">
+  <table>
+    <thead><tr><th>报告</th><th>标题</th><th>状态</th><th>版本</th><th>覆盖条数</th><th>门禁</th><th>更新时间</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td class="mono"><a href="/page?report_id={{ item.report_id }}">{{ item.report_id }}</a></td>
+        <td>{{ item.title }}</td>
+        <td><span class="tag {{ 'ok' if item.status == 'confirmed' else 'wait' }}">{{ item.status }}</span></td>
+        <td>v{{ item.version }}</td>
+        <td>{{ item.coverage_after }} 条</td>
+        <td>{{ item.gates_passed }}/{{ item.gates_total }}</td>
+        <td class="mono">{{ item.updated_at }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7"><div class="empty">还没有记录，先到 Agent 页运行。</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

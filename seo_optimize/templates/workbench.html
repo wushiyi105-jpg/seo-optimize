@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}工作台{% endblock %}
+{% block content %}
+<div class="panel" style="margin-top:26px">
+  <div class="eyebrow">工作台</div>
+  <div class="section"><div><h2 style="margin:0">把“改标题”变成一条可核对的流水线</h2>
+    <p style="margin:4px 0 0">硬事实 → 只读工具 → 计划 → 终稿 → 31 门禁 → 人工确认</p></div>
+    <a class="btn primary" href="/agent/page">运行 Agent</a></div>
+  <div class="stats">
+    <div class="stat"><b>{{ counts.revisions }}</b><span>修订单</span></div>
+    <div class="stat"><b>{{ counts.confirmed }}</b><span>已确认</span></div>
+    <div class="stat"><b>{{ agent_stats.agent_runs }}</b><span>Agent 运行</span></div>
+    <div class="stat"><b>{{ agent_stats.tool_calls }}</b><span>工具调用</span></div>
+  </div>
+</div>
+
+<div class="grid2" style="margin-top:18px">
+  <div class="panel">
+    <div class="eyebrow">最近修订</div>
+    {% if recent %}
+    <div class="list">
+      {% for item in recent %}
+      <a class="row" href="/page?report_id={{ item.report_id }}">
+        <span class="main"><b>{{ item.title }}</b><small>{{ item.report_id }} · v{{ item.version }} · 覆盖 {{ item.coverage_after }}/{{ item.gates_total }}</small></span>
+        <span class="tag {{ 'ok' if item.status == 'confirmed' else 'wait' }}">{{ item.status }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty">还没有修订单。</div>{% endif %}
+  </div>
+  <div class="panel soft">
+    <div class="eyebrow">执行顺序</div>
+    <div class="list">
+      <div class="row"><span class="main"><b>01 · 录入与硬事实</b><small>页面四段文本、目标查询、来源与锁定项</small></span><span class="tag">程序</span></div>
+      <div class="row"><span class="main"><b>02 · 只读工具取证</b><small>总览、查询、章节、覆盖、数字、链接、候选方向</small></span><span class="tag">程序</span></div>
+      <div class="row"><span class="main"><b>03 · 终稿与 31 门禁</b><small>模型只产出四段修订与逐条改动说明</small></span><span class="tag wait">模型</span></div>
+      <div class="row"><span class="main"><b>04 · 确认与锁存</b><small>重放工具观察、重算终稿摘要后才可确认</small></span><span class="tag ok">人</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

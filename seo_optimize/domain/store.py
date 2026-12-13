@@ -30,7 +30,10 @@ CREATE TABLE IF NOT EXISTS seo_revisions (
     revision TEXT NOT NULL,
     proof TEXT NOT NULL,
     edits TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    agent_plan TEXT NOT NULL DEFAULT '[]',
+    plan_sha256 TEXT NOT NULL DEFAULT '',
+    final_sha256 TEXT NOT NULL DEFAULT ''
 );
 """
 
@@ -46,7 +49,20 @@ class Store:
         self.conn = sqlite3.connect(self.path)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        self._migrate()
         self.conn.commit()
+
+    def _migrate(self) -> None:
+        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(seo_revisions)")}
+        for name, default in (
+            ("agent_plan", "'[]'"),
+            ("plan_sha256", "''"),
+            ("final_sha256", "''"),
+        ):
+            if name not in columns:
+                self.conn.execute(
+                    f"ALTER TABLE seo_revisions ADD COLUMN {name} TEXT NOT NULL DEFAULT {default}"
+                )
 
     def close(self) -> None:
         self.conn.close()
@@ -63,8 +79,9 @@ class Store:
             INSERT INTO seo_revisions (
                 report_id, case_id, title, input_sha256, version, status, title_chars,
                 body_chars, coverage_after, gates_passed, gates_total, payload, facts,
-                gates, report, revision, proof, edits, updated_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                gates, report, revision, proof, edits, updated_at,
+                agent_plan, plan_sha256, final_sha256
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(report_id) DO UPDATE SET
                 title=excluded.title,
                 version=excluded.version,
@@ -80,7 +97,10 @@ class Store:
                 revision=excluded.revision,
                 proof=excluded.proof,
                 edits=excluded.edits,
-                updated_at=excluded.updated_at
+                updated_at=excluded.updated_at,
+                agent_plan=excluded.agent_plan,
+                plan_sha256=excluded.plan_sha256,
+                final_sha256=excluded.final_sha256
             """,
             (
                 record["report_id"],
@@ -102,6 +122,9 @@ class Store:
                 record["proof"],
                 json.dumps(record.get("edits", []), ensure_ascii=False),
                 record["updated_at"],
+                json.dumps(record.get("agent_plan", []), ensure_ascii=False),
+                record.get("plan_sha256", ""),
+                record.get("final_sha256", ""),
             ),
         )
         self.conn.commit()
@@ -132,6 +155,9 @@ class Store:
             "proof": row["proof"],
             "edits": json.loads(row["edits"]),
             "updated_at": row["updated_at"],
+            "agent_plan": json.loads(row["agent_plan"]),
+            "plan_sha256": row["plan_sha256"],
+            "final_sha256": row["final_sha256"],
         }
 
     def history(self, limit: int = 20) -> list[dict[str, Any]]:
@@ -154,3 +180,18 @@ class Store:
             "SELECT COALESCE(SUM(gates_total), 0) FROM seo_revisions"
         ).fetchone()[0]
         return {"revisions": int(total), "confirmed": int(confirmed), "checks": int(changes)}
+
+    def agent_stats(self) -> dict[str, int]:
+        rows = self.conn.execute("SELECT agent_plan FROM seo_revisions").fetchall()
+        runs = 0
+        tool_calls = 0
+        for row in rows:
+            plan = json.loads(row["agent_plan"] or "[]")
+            if plan:
+                runs += 1
+            tool_calls += sum(
+                1
+                for item in plan
+                if item.get("action") == "tool" and item.get("ok") is True
+            )
+        return {"agent_runs": runs, "tool_calls": tool_calls}
