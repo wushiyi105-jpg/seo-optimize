@@ -34,5 +34,5 @@
 ## 待修项
 
 - 真实模型效果仍待用户接入自己的模型验证；合成通过只能证明协议与业务集成。
-- 远端同 SHA CI：run `49140433039` 双版本 27 步全绿，96 例；8 个 artifact 已下载至 `reviews/next40-20261210/evidence/seo-optimize/afaa546ea013/`，详见交付报告第 8 节。
+- 远端阶段 C 双版本 CI 全绿，96 例；8 个 artifact、run 号与 SHA 统一见 `reviews/next40-20261210/reports/seo-optimize-REPORT.md` 第 8 节，避免文档内重复固化易失标识。
 - 外部作者元数据提交 `4205a44/622747b` 与“统一署名 shiyi”偏好冲突，保留原提交并记录，不在本次改写历史。
