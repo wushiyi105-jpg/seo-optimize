@@ -94,4 +94,4 @@ tests/          契约 / 事实 / 模型 / 门禁 / 流程测试
 
 ## 作者
 
-罗之之 · GitHub @wushiyi105-jpg · 15071889700
+Alistair Monroe · GitHub @wushiyi105-jpg · ValterRandy@outlook.com

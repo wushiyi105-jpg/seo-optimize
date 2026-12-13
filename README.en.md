@@ -47,4 +47,4 @@ Model settings come from `SEO_OPTIMIZE_MODEL_BASE_URL`, `_API_KEY`, `_NAME`, `_T
 
 ## Author
 
-Luo Zhizhi · GitHub @wushiyi105-jpg · 15071889700
+Alistair Monroe · GitHub @wushiyi105-jpg · ValterRandy@outlook.com

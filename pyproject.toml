@@ -9,7 +9,7 @@ description = "SEO 优化：页面与目标查询 → 可核对的标题正文�
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Luo Zhizhi" }]
+authors = [{ name = "Alistair Monroe", email = "ValterRandy@outlook.com" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
