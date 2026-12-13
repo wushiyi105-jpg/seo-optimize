@@ -44,11 +44,11 @@ def _decider(output: dict, tools: list[tuple[str, dict, str]]):
 def test_overview_and_query_detail_expose_measured_facts(facts: dict) -> None:
     registry = ToolRegistry(_facts(facts))
     overview = registry.call("seo_overview", {})
-    query = registry.call("query_detail", {"query_id": "Q-01"})
+    query = registry.call("query_detail", {"query_id": "Q-03"})
     assert overview["observation"]["coverage_before"] == 1
     assert overview["observation"]["counts"]["queries"] == 3
     assert len(overview["observation"]["number_tokens"]) == 5
-    assert query["observation"]["query_id"] == "Q-01"
+    assert query["observation"]["query_id"] == "Q-03"
     assert query["observation"]["before"]["slots"] == 1
     assert len(overview["observation_sha256"]) == 64
 
